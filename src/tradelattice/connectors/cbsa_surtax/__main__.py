@@ -4,10 +4,27 @@ from collections import Counter
 from pathlib import Path
 
 from tradelattice.connectors import _base
-from tradelattice.connectors.cbsa_surtax import NAME, fetch
+from tradelattice.connectors.cbsa_surtax import NAME, _get, fetch, watch
+
+
+def _check_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog=f"python -m tradelattice.connectors.{NAME} check",
+                                     description="row-level diff of the consolidated Finance "
+                                                 "Canada list against a state file; exit 10 on change")
+    parser.add_argument("--state", required=True, type=Path, help="state JSON (created if absent)")
+    parser.add_argument("--markdown", type=Path, default=None, help="write a diff report here")
+    parser.add_argument("--url", default=watch.CONSOLIDATED_URL)
+    parser.add_argument("--html", type=Path, default=None,
+                        help="parse a saved page instead of fetching (tests, offline)")
+    args = parser.parse_args(argv)
+    html_text = args.html.read_text(encoding="utf-8") if args.html else _get(args.url)
+    return watch.check(args.state, html_text, url=args.url, markdown_path=args.markdown)
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "check":
+        return _check_main(argv[1:])
     parser = argparse.ArgumentParser(prog=f"python -m tradelattice.connectors.{NAME}")
     parser.add_argument("--out", required=True, type=Path, help="output JSONL file")
     parser.add_argument("--live", action="store_true", help="fetch live data (opt-in)")

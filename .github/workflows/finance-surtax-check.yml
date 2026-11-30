@@ -1,0 +1,54 @@
+name: finance-surtax-check
+# Row-level change detection for Finance Canada's consolidated counter-tariff list.
+# Daily. Exit 10 from `check` = rows added, removed or re-rated -> issue with the diff,
+# state file committed. Page-date-only changes are editorial and open nothing.
+on:
+  schedule:
+    - cron: "20 13 * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Fetch the consolidated list and diff it row by row
+        id: check
+        run: |
+          set +e
+          python -m tradelattice.connectors.cbsa_surtax check \
+            --state data/finance_surtax_state.json --markdown report.md | tee check.txt
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ] && [ "$code" != "10" ]; then exit "$code"; fi
+      - name: Open an issue with the diff
+        if: steps.check.outputs.code == '10'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          N=$(python -c "import json;print(json.load(open('data/finance_surtax_state.json'))['row_count'])")
+          {
+            cat report.md
+            echo
+            echo "Next: assign the new rows a list id and effective date in \`LISTS\` and the bundled sample, then rerun the sample tests. Workflow run: $RUN_URL"
+          } > body.md
+          gh issue create --title "Finance Canada counter-tariff list changed ($N items)" \
+            --label "data" --body-file body.md \
+            || gh issue create --title "Finance Canada counter-tariff list changed ($N items)" --body-file body.md
+      - name: Commit state
+        if: steps.check.outputs.code == '10'
+        run: |
+          git config user.name "tradelattice-bot"
+          git config user.email "tradelattice-bot@users.noreply.github.com"
+          git add data/finance_surtax_state.json
+          git commit -m "chore: record Finance Canada counter-tariff list state"
+          git push origin HEAD:main

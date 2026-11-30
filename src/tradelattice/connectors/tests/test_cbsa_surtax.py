@@ -14,11 +14,14 @@ def _sample():
 
 def test_sample_volume_validity_unique_distribution():
     recs = _sample()
-    assert len(recs) == 629
+    assert len(recs) == 648  # 629 (Sept 8, 2026 list) + 19 (motor vehicles, Apr 9, 2025)
     for rec in recs:
         assert validate_record(rec) == [], (rec["id"], validate_record(rec))
     assert len({r["id"] for r in recs}) == len(recs)
-    assert Counter(r["attributes"]["pct"] for r in recs) == {"50": 413, "25": 195, "15": 21}
+    assert Counter(r["attributes"]["pct"] for r in recs) == {"50": 413, "25": 214, "15": 21}
+    sept = [r for r in recs if r["attributes"]["list_id"] == "finance-ca-counter-tariffs-2026-09-08"]
+    assert len(sept) == 629
+    assert Counter(r["attributes"]["pct"] for r in sept) == {"50": 413, "25": 195, "15": 21}
 
 
 def test_record_shape():
@@ -73,6 +76,6 @@ def test_url_requires_list_id_and_date():
 @pytest.mark.skipif(not os.environ.get("TRADELATTICE_LIVE"), reason="set TRADELATTICE_LIVE=1")
 def test_live():
     recs = list(cs.fetch(live=True))
-    assert len(recs) == 629
+    assert len(recs) == 648
     for rec in recs:
         assert validate_record(rec) == []

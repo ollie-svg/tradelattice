@@ -15,6 +15,7 @@ Landed cost: every CBSA duty-rate form; origin surtax with the v0.3 conditions h
 - **Stored-data audit.** A `validate --db` (or `tradelattice-api audit`) mode that runs the current validator over every record already in a database and reports failures by id, so an instance loaded under an older spec surfaces records a newer semantic check rejects (first case: `effective_to` before `effective_from`, enforced from v0.3). Needed before the first hosted instance is upgraded in place.
 - TRQ in-quota / over-quota rate pairs in `tariff_line.rates[]` and the duty parser.
 - Surtax remission orders and exclusions.
+- Content-basis surtax with a known qualification: a `surtax_order` with `basis: non_fta_content_value` and the request's `fta_qualified: false` could compute on full value (SOR/2025-118 s.2 for vehicles not entitled to the US Tariff); today every content-basis order is a 422 refusal. Needs the request to carry a content value for the qualified case first.
 - PST/HST (depends on the importer's province and registration: a tenant fact, not a line fact).
 - Authentication and authorization; multi-tenant deployments.
 - Real-time feeds.

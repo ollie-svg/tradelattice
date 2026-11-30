@@ -14,7 +14,7 @@ The numbers are traceable: every landed-cost response itemises each step (exchan
 - **Edition tracking:** a weekly job detects a new CBSA edition, diffs every rate against the previous one, and opens an issue with the changes.
 - **Concordance:** loads CBSA's HS concordance workbooks and classifies each mapping (same, renumbered, split, merged) so a broker's book can be migrated with the ambiguous lines flagged for review.
 
-Live connectors: `cbsa_tariff`, `cbsa_surtax` (Finance Canada counter-tariff list), `boc_fx` (Bank of Canada), `cbsa_concordance`. Sample-only: `canadabuys`, `statcan_trade`.
+Live connectors: `cbsa_tariff`, `cbsa_surtax` (Finance Canada counter-tariff lists, with a daily row-level change check), `boc_fx` (Bank of Canada), `cbsa_concordance`. Sample-only: `canadabuys`, `statcan_trade`.
 
 ## Quickstart
 

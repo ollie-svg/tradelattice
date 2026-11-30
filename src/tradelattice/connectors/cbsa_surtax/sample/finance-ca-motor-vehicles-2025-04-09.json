@@ -1,0 +1,116 @@
+[
+  {
+    "item": "8703.22.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only spark-ignition internal combustion piston engine: Of a cylinder capacity exceeding 1,000 cc but not exceeding 1,500 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.23.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only spark-ignition internal combustion piston engine: Of a cylinder capacity exceeding 1,500 cc but not exceeding 3,000 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.24.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only spark-ignition internal combustion piston engine: Of a cylinder capacity exceeding 3,000 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.31.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only compression-ignition internal combustion piston engine (diesel or semi-diesel): Of a cylinder capacity not exceeding 1,500 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.32.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only compression-ignition internal combustion piston engine (diesel or semi-diesel): Of a cylinder capacity exceeding 1,500 cc but not exceeding 2,500 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.33.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only compression-ignition internal combustion piston engine (diesel or semi-diesel): Of a cylinder capacity exceeding 2,500 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.40.10",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both spark-ignition internal combustion piston engine and electric motor as motors for propulsion, other than those capable of being charged by plugging to external source of electric power: Of a cylinder capacity not exceeding 1,000 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.40.90",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both spark-ignition internal combustion piston engine and electric motor as motors for propulsion, other than those capable of being charged by plugging to external source of electric power: Other",
+    "rate": 25
+  },
+  {
+    "item": "8703.50.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both compression-ignition internal combustion piston engine (diesel or semi-diesel) and electric motor as motors for propulsion, other than those capable of being charged by plugging to external source of electric power",
+    "rate": 25
+  },
+  {
+    "item": "8703.60.10",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both spark-ignition internal combustion piston engine and electric motor as motors for propulsion, capable of being charged by plugging to external source of electric power: Of a cylinder capacity not exceeding 1,000 cc",
+    "rate": 25
+  },
+  {
+    "item": "8703.60.90",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both spark-ignition internal combustion piston engine and electric motor as motors for propulsion, capable of being charged by plugging to external source of electric power: Other",
+    "rate": 25
+  },
+  {
+    "item": "8703.70.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with both compression-ignition internal combustion piston engine (diesel or semi-diesel) and electric motor as motors for propulsion, capable of being charged by plugging to external source of electric power",
+    "rate": 25
+  },
+  {
+    "item": "8703.80.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other vehicles, with only electric motor for propulsion",
+    "rate": 25
+  },
+  {
+    "item": "8703.90.00",
+    "heading": "Motor cars and other motor vehicles principally designed for the transport of persons (other than those of heading 87.02), including station wagons and racing cars.",
+    "desc": "Other",
+    "rate": 25
+  },
+  {
+    "item": "8704.21.90",
+    "heading": "Motor vehicles for the transport of goods.",
+    "desc": "Other, with only compression-ignition internal combustion piston engine (diesel or semi-diesel): g.v.w. not exceeding 5 tonnes: Other",
+    "rate": 25
+  },
+  {
+    "item": "8704.31.00",
+    "heading": "Motor vehicles for the transport of goods.",
+    "desc": "Other, with only spark-ignition internal combustion piston engine: g.v.w. not exceeding 5 tonnes",
+    "rate": 25
+  },
+  {
+    "item": "8704.41.90",
+    "heading": "Motor vehicles for the transport of goods.",
+    "desc": "Other, with both compression-ignition internal combustion piston engine (diesel or semi-diesel) and electric motor as motors for propulsion: g.v.w. not exceeding 5 tonnes: Other",
+    "rate": 25
+  },
+  {
+    "item": "8704.51.00",
+    "heading": "Motor vehicles for the transport of goods.",
+    "desc": "Other, with both spark-ignition internal combustion piston engine and electric motor as motors for propulsion: g.v.w. not exceeding 5 tonnes",
+    "rate": 25
+  },
+  {
+    "item": "8704.60.00",
+    "heading": "Motor vehicles for the transport of goods.",
+    "desc": "Other with only electric motor for propulsion",
+    "rate": 25
+  }
+]

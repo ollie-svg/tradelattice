@@ -54,11 +54,20 @@ Emits one `surtax_order` record per line of Finance Canada's counter-tariff (sur
 python -m tradelattice.connectors.cbsa_surtax --out surtax.jsonl [--live] [--list-id ID] [--url URL --list-id ID --effective-from YYYY-MM-DD] [--report]
 ```
 
-- Without `--live` it emits every registered list's bundled sample (`LISTS` in `cbsa_surtax/__init__.py`; currently `finance-ca-counter-tariffs-2026-09-08`, 629 records: 50% x 413, 25% x 195, 15% x 21).
-- `--live` fetches the registry URL for `--list-id` (default: all registered lists) and parses its single HTML table. `--url` fetches an explicit page and requires `--list-id` and `--effective-from` (optional `--effective-to`, `--origin-country`, default US).
+- Without `--live` it emits every registered list's bundled sample (`LISTS` in `cbsa_surtax/__init__.py`), 648 records in all: `finance-ca-counter-tariffs-2026-09-08` (629: 50% x 413, 25% x 195, 15% x 21) and `finance-ca-motor-vehicles-2025-04-09` (19 lines of 8703/8704 at 25%, the United States Surtax Order (Motor Vehicles 2025), SOR/2025-118, still in force per the consolidated page). The vehicle records carry `basis: non_fta_content_value` because s.2 of the order applies the 25% to value less Canadian/Mexican content for vehicles entitled to the US Tariff; one record cannot also express the full-value rule for non-entitled vehicles, so `/landed-cost` returns 422 `surtax_content_basis` for a US vehicle rather than guess.
+- Finance Canada's stated authoritative source is the consolidated page (`watch.CONSOLIDATED_URL`), whose current table is the union of every list in force (648 items on 2026-11-30) with no per-row effective date. Each registered list therefore keeps the announcement page as its `url` and its own effective date; a list whose `url` is the consolidated page is filtered to its sample's items.
+- `--live` fetches the registry URL for `--list-id` (default: all registered lists) and parses its single four-column HTML table (rates `50` or `50%`; the six-column "previous tariff lists" tables on the consolidated page are skipped). `--url` fetches an explicit page and requires `--list-id` and `--effective-from` (optional `--effective-to`, `--origin-country`, default US).
 - Ids are `cbsa_surtax:<list_id>:<hs_prefix>:<origin>`; `hs_prefix` is the 8-digit tariff item without dots; `pct` is a decimal string. `observed_at` is `effective_from` at T00:00:00Z (assumed; the page has no publication timestamp). No SOR number appears on the source page.
 - `applicable(records, hs_code, origin_country, on)` returns the attributes in force (hs_prefix is a prefix of the code, origin matches, `effective_from <= on < effective_to` or null), longest prefix first. It is pure and is what landed-cost calls.
 - `--report` prints counts by pct and by HS chapter to stderr.
+
+### Counter-tariff list watch
+
+```
+python -m tradelattice.connectors.cbsa_surtax check --state data/finance_surtax_state.json [--markdown report.md] [--html saved.html]
+```
+
+Fetches the consolidated page, parses every row of the current table and diffs the (tariff item, rate) set against the state file. Exit 0 when the rows are identical; exit 10 when rows were added, removed or re-rated, or when there was no prior state. The page's own dates (`dcterms.modified`, `dcterms.issued`, "List updated as of", "took effect on") are recorded in the state but a date-only change is reported as editorial and is not a change: between 2026-09-23 and 2026-10-09 the modified date moved four times with an identical table. A page that parses to zero rows raises instead of reading as "everything removed", and the state is left alone. `--html` parses a saved page for offline runs and tests. The state file keeps one `[item, rate]` pair per line so a git diff reads row by row. `.github/workflows/finance-surtax-check.yml` runs it daily (13:20 UTC) and, on exit 10, opens an issue with the markdown diff and commits the state.
 
 ## Edition tracking
 
