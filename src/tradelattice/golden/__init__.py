@@ -8,7 +8,7 @@ same comparison rule, both from here:
         status, body = my_implementation(case)
         check(case["expect"]["body"], body)  # raises AssertionError on the first mismatch
 
-Each case is self-contained: `records` is a RecordSet as four lists of envelope dicts,
+Each case is self-contained: `records` is a RecordSet as lists of envelope dicts,
 `request` the landed-cost body, `jurisdiction` the registered code, `today` the date passed
 as `today`, and `expect` the status plus a subset of the body. See README.md beside this file.
 """
@@ -21,7 +21,7 @@ from importlib import resources
 #: Fields compared within TOLERANCE; everything else is compared exactly.
 MONEY_FIELDS = frozenset({
     "duty", "surtax", "surtax_if_fta_qualified", "total", "total_if_fta_qualified",
-    "value_cad", "amount", "base_amount",
+    "value_cad", "amount", "base_amount", "surtax_before_remission", "total_if_remission_eligible",
 })
 TOLERANCE = 0.01
 

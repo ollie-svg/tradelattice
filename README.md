@@ -14,7 +14,7 @@ The numbers are traceable: every landed-cost response itemises each step (exchan
 - **Edition tracking:** a weekly job detects a new CBSA edition, diffs every rate against the previous one, and opens an issue with the changes.
 - **Concordance:** loads CBSA's HS concordance workbooks and classifies each mapping (same, renumbered, split, merged) so a broker's book can be migrated with the ambiguous lines flagged for review.
 
-Live connectors: `cbsa_tariff`, `cbsa_surtax` (Finance Canada counter-tariff list), `boc_fx` (Bank of Canada), `cbsa_concordance`. Sample-only: `canadabuys`, `statcan_trade`.
+Live connectors: `cbsa_tariff`, `cbsa_surtax` (Finance Canada counter-tariff list), `fin_remission` (Finance Canada Remission List), `boc_fx` (Bank of Canada), `cbsa_concordance`. Sample-only: `canadabuys`, `statcan_trade`.
 
 ## Quickstart
 
@@ -48,7 +48,7 @@ returns the CAD value at the BoC rate, duty under CUSMA (Free), the 50% counter-
 
 ## The spec
 
-Ten record types sharing one envelope, published as JSON Schema 2020-12 under `src/tradelattice/spec/schemas/` (current: **v0.3**). Adding a type or an optional field is a minor bump; old records keep validating. Validate anything with:
+Eleven record types sharing one envelope, published as JSON Schema 2020-12 under `src/tradelattice/spec/schemas/` (current: **v0.4**). Adding a type or an optional field is a minor bump; old records keep validating. Validate anything with:
 
 ```
 python -m tradelattice.spec.validate records.jsonl
@@ -64,6 +64,6 @@ Spec changes are proposed as issues before PRs; see [CONTRIBUTING.md](CONTRIBUTI
 
 ## Status and limits
 
-Pre-1.0. Results are indicative and are not customs, legal or tax advice. Every landed-cost result names what it does not include (`not_computed`: surtax remission orders and exclusions, anti-dumping and countervailing duties, excise, PST/HST, valuation adjustments, drawback, origin determination; plus anything not checked in this instance) and withholds the total rather than returning a sum with a silent zero when an in-scope component is unavailable (`missing`). Tariff-rate quota rates are refused, not flagged. The US jurisdiction is registered and returns 501 until its data is loaded. Python 3.11+.
+Pre-1.0. Results are indicative and are not customs, legal or tax advice. Every landed-cost result names what it does not include (`not_computed`: surtax remission unless eligibility is stated, anti-dumping and countervailing duties, excise, PST/HST, valuation adjustments, drawback, origin determination; plus anything not checked in this instance) and withholds the total rather than returning a sum with a silent zero when an in-scope component is unavailable (`missing`). Tariff-rate quota rates are refused, not flagged. The US jurisdiction is registered and returns 501 until its data is loaded. Python 3.11+.
 
 Maintained by [Browes AI](https://browes.ai). Licensed under Apache-2.0.

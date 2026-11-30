@@ -22,7 +22,7 @@ from tradelattice.connectors.cbsa_surtax import applicable
 from . import fees as feemod
 from .duty import DutyInputError, NotApplicable, basis, evaluate, parse_duty
 from .jurisdictions import Jurisdiction
-from .overlays import prohibited
+from .overlays import prohibited, remission_candidates, remission_label
 from .schemas import LandedCostIn, LandedCostOut
 
 FX_PUBLISHER_LABELS = {"boc": "BoC", "treasury": "Treasury"}
@@ -36,6 +36,7 @@ class RecordSet:
     fx_rates: list[dict] = field(default_factory=list)
     surtax_orders: list[dict] = field(default_factory=list)
     prohibitions: list[dict] = field(default_factory=list)
+    surtax_remissions: list[dict] = field(default_factory=list)
 
 
 class Prohibited(Exception):
@@ -228,6 +229,67 @@ def compute(
             f"FTA qualification unknown: surtax {round(raw_surtax, 2):.2f} if not qualified, "
             f"{round(raw_alt, 2):.2f} if qualified"
         )
+    # Surtax remission: eligibility is an input, never inferred. The records say which remissions could
+    # apply (evidence returned as `remission_candidates`); they never decide.
+    eligible = request.remission_eligible
+    remissions = [r for r in records.surtax_remissions if r.get("jurisdiction") == jcode]
+    candidates: list[dict] = []
+    surtax_before_remission: float | None = None
+    raw_remitted: float | None = None  # the "if eligible" surtax, when eligibility is unknown
+    remission_named = "surtax_remission" in jurisdiction.not_modelled
+    if eligible is False:
+        remission_named = False  # stated: no remission is claimed, so nothing is left out
+        if hit:
+            sur_lines.append("surtax remission not claimed (remission_eligible=false)")
+    elif hit is None:
+        if orders and (remissions or eligible is True):
+            remission_named = False  # surtax was checked and none applies, so there is nothing to remit
+    elif not remissions:
+        if eligible is True:
+            raise NotComputable(
+                422, "remission_not_loaded",
+                f"remission_eligible was stated but no surtax_remission records are loaded for {jcode}; "
+                "load the fin_remission connector",
+            )
+    else:
+        candidates = remission_candidates(remissions, hs, origin, ship, jcode, hit.get("instrument"))
+        grounds = [c for c in candidates if c["kind"] != "end_use_limit"]
+        for c in candidates:
+            if c["kind"] == "end_use_limit":
+                verb = "ended" if c["expired"] else "ends"
+                sur_lines.append(
+                    f"{remission_label(c)}: end-use relief for goods of that description {verb} "
+                    f"{c['effective_to']}"
+                )
+        cited = "; ".join(remission_label(c) for c in grounds[:5])
+        if len(grounds) > 5:
+            cited += f"; and {len(grounds) - 5} more"
+        if eligible is True:
+            if not grounds:
+                raise NotComputable(
+                    422, "remission_not_applicable",
+                    f"remission_eligible was stated but no remission in the loaded record applies to "
+                    f"{hs} from {origin} on {ship} under {surtax_list}",
+                )
+            surtax_before_remission = round(raw_surtax, 2)
+            sur_lines.append(
+                f"surtax {raw_surtax:,.2f} remitted as stated (remission_eligible=true); "
+                f"{len(grounds)} remission(s) could apply: {cited}"
+            )
+            raw_surtax = 0.0
+            if raw_alt is not None:
+                raw_alt = 0.0
+            remission_named = False
+        elif grounds:
+            raw_remitted = 0.0
+            sur_lines.append(
+                f"remission eligibility unknown: surtax {round(raw_surtax, 2):.2f} if not eligible, "
+                f"0.00 if eligible; {len(grounds)} remission(s) could apply: {cited}"
+            )
+        else:
+            remission_named = False  # records are loaded and none could apply to this line
+    if not remission_named and "surtax_remission" in not_computed:
+        not_computed.remove("surtax_remission")
     duty = round(raw_duty, 2)
     surtax = round(raw_surtax, 2)
     value_rounded = round(value, 2)
@@ -255,9 +317,17 @@ def compute(
             total_alt = float(grand_alt.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
         else:
             total_alt = round(value + raw_duty + raw_alt, 2)
+    total_remitted: float | None = None
+    if raw_remitted is not None:
+        fr, tr, grand_remitted = cascade(raw_remitted)
+        if fr or tr:
+            total_remitted = float(grand_remitted.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        else:
+            total_remitted = round(value + raw_duty + raw_remitted, 2)
     if missing:
         total = None
         total_alt = None
+        total_remitted = None
     fee_components = [feemod.describe(x) for x in fee_lines + tax_lines]
     return LandedCostOut(
         hs_code=hs,
@@ -285,6 +355,10 @@ def compute(
         fees=[feemod.to_dict(x) for x in fee_lines],
         taxes=[feemod.to_dict(x) for x in tax_lines],
         include_taxes=request.include_taxes,
+        remission_eligible=eligible,
+        surtax_before_remission=surtax_before_remission,
+        total_if_remission_eligible=total_remitted,
+        remission_candidates=candidates,
         not_computed=not_computed,
         missing=missing,
     )

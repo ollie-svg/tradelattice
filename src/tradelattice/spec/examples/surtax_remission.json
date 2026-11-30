@@ -1,0 +1,25 @@
+{
+  "id": "fin_remission:finance-ca-remission-list-v1:s2:r2:1006200010",
+  "type": "surtax_remission",
+  "source": "fin_remission",
+  "observed_at": "2026-11-03T00:00:00Z",
+  "jurisdiction": "CA",
+  "attributes": {
+    "hs_prefix": "1006200010",
+    "origin_country": "US",
+    "list_id": "finance-ca-remission-list-v1",
+    "kind": "listed",
+    "schedule": "2",
+    "item": "2",
+    "goods": "Long grain brown rice, husked for bulk processing in Canada",
+    "surtax_instruments": [
+      "us-surtax-order-2025-1",
+      "us-surtax-order-2026",
+      "us-surtax-order-steel-aluminum-2025"
+    ],
+    "effective_from": "2025-03-04",
+    "effective_to": null,
+    "authority": "SOR/2025-122 s. 4.1",
+    "source_url": "https://www.canada.ca/en/department-finance/programs/international-trade-finance-policy/canadas-tariff-responses/tariff-relief-canadian-importing-goods-us/consolidated-list-remission-on-us-surtaxes/version-1.html"
+  }
+}
