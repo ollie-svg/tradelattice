@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tradelattice.dev/schemas/v0.3/surtax_order.schema.json",
+  "$id": "https://tradelattice.dev/schemas/v0.4/surtax_order.schema.json",
   "title": "SurtaxOrder",
   "description": "One line of a surtax order: a percentage of value for duty applied to goods of a given origin whose tariff code starts with hs_prefix, for a date range.",
   "allOf": [
     {
-      "$ref": "https://tradelattice.dev/schemas/v0.3/envelope.schema.json"
+      "$ref": "https://tradelattice.dev/schemas/v0.4/envelope.schema.json"
     },
     {
       "properties": {
@@ -93,6 +93,11 @@
             "last_verified": {
               "type": "string",
               "format": "date"
+            },
+            "instrument": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Short identifier of the legal instrument (order) that imposes this surtax, e.g. us-surtax-order-2026. A surtax_remission names the instruments it relieves in surtax_instruments; a remission applies to this surtax when the two match. Absent means unspecified: a consumer cannot rule a remission in or out by instrument."
             }
           }
         }

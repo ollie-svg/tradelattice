@@ -1,8 +1,8 @@
 """Finance Canada counter-tariff (surtax) lists on US-origin goods -> SurtaxOrder records.
 
 Each list line is a surtax under the Customs Tariff (s.53) applied in addition to the
-tariff rate, as a percentage of value for duty, by country of origin. Known gap (v0.2):
-remission orders and exclusions are not modelled. Assumptions: observed_at is the list's
+tariff rate, as a percentage of value for duty, by country of origin. Remission is a separate record type
+(`surtax_remission`, connector `fin_remission`); each list names its order in `instrument`. Assumptions: observed_at is the list's
 effective_from at T00:00:00Z (the page carries no publication timestamp); no SOR number
 appears on the source page; hs_prefix is the 8-digit tariff item without dots.
 """
@@ -34,6 +34,7 @@ LISTS: dict[str, dict[str, Any]] = {
         "origin_country": "US",
         "effective_from": "2026-09-08",
         "effective_to": None,
+        "instrument": "us-surtax-order-2026",  # United States Surtax Order (2026), SOR/2026-186
         "sample": "finance-ca-counter-tariffs-2026-09-08.json",
     },
 }
@@ -54,23 +55,27 @@ def _get(url: str) -> str:
 
 def records_from_rows(
     rows: Iterable[dict], *, list_id: str, origin_country: str,
-    effective_from: str, effective_to: str | None, source_url: str,
+    effective_from: str, effective_to: str | None, source_url: str, instrument: str | None = None,
 ) -> list[Envelope]:
     observed = to_utc_iso(date.fromisoformat(effective_from))
     out: list[Envelope] = []
     for r in rows:
         prefix = re.sub(r"\D", "", r["item"])
+        attributes = {
+            "hs_prefix": prefix, "origin_country": origin_country,
+            "pct": str(r["rate"]), "list_id": list_id,
+            "effective_from": effective_from, "effective_to": effective_to,
+            "source_url": source_url,
+        }
+        if instrument:
+            # The order that imposes the surtax, so a surtax_remission can name what it relieves.
+            attributes["instrument"] = instrument
         out.append(envelope(
             source=NAME,
             native_id=f"{list_id}:{prefix}:{origin_country}",
             type_="surtax_order",
             observed_at=observed,
-            attributes={
-                "hs_prefix": prefix, "origin_country": origin_country,
-                "pct": str(r["rate"]), "list_id": list_id,
-                "effective_from": effective_from, "effective_to": effective_to,
-                "source_url": source_url,
-            },
+            attributes=attributes,
         ))
     return out
 
@@ -95,25 +100,28 @@ def fetch(
             yield from records_from_rows(
                 rows_from_json(SAMPLE_DIR / meta["sample"]), list_id=lid,
                 origin_country=meta["origin_country"], effective_from=meta["effective_from"],
-                effective_to=meta["effective_to"], source_url=meta["url"])
+                effective_to=meta["effective_to"], source_url=meta["url"],
+                instrument=meta.get("instrument"))
         return
     if url is not None:
         if not list_id or not effective_from:
             raise ValueError("--url requires --list-id and --effective-from")
-        jobs = [(list_id, url, origin_country, effective_from, effective_to)]
+        jobs = [(list_id, url, origin_country, effective_from, effective_to, None)]
     else:
         ids = [list_id] if list_id else list(LISTS)
         unknown = [i for i in ids if i not in LISTS]
         if unknown:
             raise ValueError(f"unknown list id {unknown[0]!r}; known: {sorted(LISTS)}")
         jobs = [(i, LISTS[i]["url"], LISTS[i]["origin_country"],
-                 LISTS[i]["effective_from"], LISTS[i]["effective_to"]) for i in ids]
-    for lid, u, origin, eff_from, eff_to in jobs:
+                 LISTS[i]["effective_from"], LISTS[i]["effective_to"], LISTS[i].get("instrument"))
+                for i in ids]
+    for lid, u, origin, eff_from, eff_to, instrument in jobs:
         rows = parse_finance_list_html(_get(u))
         if not rows:
             raise ValueError(f"{u}: no tariff rows parsed")
         yield from records_from_rows(rows, list_id=lid, origin_country=origin,
-                                     effective_from=eff_from, effective_to=eff_to, source_url=u)
+                                     effective_from=eff_from, effective_to=eff_to, source_url=u,
+                                     instrument=instrument)
 
 
 def applicable(records: Iterable[Envelope], hs_code: str, origin_country: str, on: str) -> list[dict]:

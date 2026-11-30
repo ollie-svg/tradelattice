@@ -40,7 +40,7 @@ US_FEES: list[FeeRule] = [
 JURISDICTIONS: dict[str, Jurisdiction] = {
     "CA": Jurisdiction("CA", "CAD", "latest_on_or_before", "boc", "cbsa_surtax", "cbsa_tariff", CA_FEES,
         not_modelled=(
-            "surtax_remission",      # Finance Canada remission orders and exclusions are not applied
+            "surtax_remission",      # named unless eligibility is stated or no remission could apply
             "add_cvd",               # anti-dumping and countervailing duties (SIMA)
             "excise",                # excise duty and excise tax
             "pst_hst_provincial",    # provincial sales tax / the provincial part of HST (a tenant fact)

@@ -122,6 +122,7 @@ def landed_cost(body: LandedCostIn, session: Db) -> LandedCostOut | JSONResponse
         fx_rates=_records(session, "fx_rate"),
         surtax_orders=_records(session, "surtax_order"),
         prohibitions=_records(session, "prohibition"),
+        surtax_remissions=_records(session, "surtax_remission"),
     )
     try:
         return compute(body, records, jur, datetime.now(UTC).date())

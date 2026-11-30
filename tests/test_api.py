@@ -171,6 +171,10 @@ def test_landed_cost(client):
         "fta_qualified": None,
         "surtax_if_fta_qualified": None,
         "total_if_fta_qualified": None,
+        "remission_eligible": None,
+        "surtax_before_remission": None,
+        "total_if_remission_eligible": None,
+        "remission_candidates": [],
         "not_computed": [
             "surtax_remission", "add_cvd", "excise", "pst_hst_provincial", "valuation_adjustments",
             "drawback", "origin_determination", "prohibition_check", "gst",
@@ -242,3 +246,19 @@ def test_landed_cost_compound_and_na(client):
     assert landed(client).status_code == 422
     na = landed(client, treatment="NA")
     assert na.status_code == 422 and na.json()["detail"] == "rate not applicable for this treatment"
+
+
+def test_landed_cost_remission_round_trip(client):
+    """surtax_remission records load through /records and reach /landed-cost."""
+    from tradelattice.golden import cases
+
+    c = next(x for x in cases() if x["name"] == "remission-unknown-shows-both")
+    recs = [r for group in c["records"].values() for r in group]
+    assert client.post("/records", json=recs).status_code == 200
+    assert len(client.get("/records", params={"type": "surtax_remission"}).json()) == 4
+    unknown = client.post("/landed-cost", json=c["request"]).json()
+    assert unknown["total"] == 20991.0 and unknown["total_if_remission_eligible"] == 13994.0
+    assert [x["kind"] for x in unknown["remission_candidates"]] == ["listed", "end_use", "end_use_limit"]
+    remitted = client.post("/landed-cost", json={**c["request"], "remission_eligible": True}).json()
+    assert remitted["surtax"] == 0.0 and remitted["surtax_before_remission"] == 6997.0
+    assert remitted["total"] == 13994.0

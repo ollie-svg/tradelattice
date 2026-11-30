@@ -1,4 +1,4 @@
-"""Validate TradeLattice record files against the v0.3 JSON Schemas.
+"""Validate TradeLattice record files against the v0.4 JSON Schemas.
 
 Usage: python -m tradelattice.spec.validate src/tradelattice/spec/examples/*.json
 Each file may contain a single record or an array of records.
@@ -78,8 +78,8 @@ def validator_for_type(record_type: str) -> Draft202012Validator:
 
 
 def semantic_checks(record: dict) -> list[str]:
-    """Checks JSON Schema cannot express. Applied to prohibition and surtax_order records."""
-    if record.get("type") not in ("prohibition", "surtax_order"):
+    """Checks JSON Schema cannot express. Applied to prohibition, surtax_order and surtax_remission."""
+    if record.get("type") not in ("prohibition", "surtax_order", "surtax_remission"):
         return []
     attrs = record.get("attributes")
     if not isinstance(attrs, dict):

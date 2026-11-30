@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tradelattice.dev/schemas/v0.3/prohibition.schema.json",
+  "$id": "https://tradelattice.dev/schemas/v0.4/prohibition.schema.json",
   "title": "Prohibition",
   "description": "An import prohibition: goods of a given origin whose tariff code starts with hs_prefix may not be entered in the jurisdiction for the date range. A prohibition is a state, not a rate; consumers must refuse to compute a landed cost, never return a number. Semantic rule (not expressible in JSON Schema, enforced by tradelattice.spec.validate): when effective_to is a string it must not be before effective_from.",
   "allOf": [
-    {"$ref": "https://tradelattice.dev/schemas/v0.3/envelope.schema.json"},
+    {"$ref": "https://tradelattice.dev/schemas/v0.4/envelope.schema.json"},
     {
       "properties": {
         "type": {"const": "prohibition"},

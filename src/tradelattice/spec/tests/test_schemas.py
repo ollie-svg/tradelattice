@@ -17,8 +17,8 @@ def load(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_eleven_examples_exist():
-    assert len(EXAMPLES) == 11
+def test_twelve_examples_exist():
+    assert len(EXAMPLES) == 12
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
@@ -128,4 +128,24 @@ def test_prohibition_with_pct_rejected():
 def test_envelope_accepts_prohibition_type():
     rec = load("prohibition")
     assert rec["type"] == "prohibition"
+    assert validate_record(rec) == []
+
+
+def test_surtax_remission_listed_needs_a_tariff_number():
+    rec = load("surtax_remission")
+    del rec["attributes"]["hs_prefix"]
+    assert validate_record(rec)
+    rec["attributes"]["kind"] = "end_use"  # relief by use names no tariff number
+    assert validate_record(rec) == []
+
+
+def test_surtax_remission_window_must_not_end_before_it_starts():
+    rec = load("surtax_remission")
+    rec["attributes"]["effective_to"] = "2025-01-01"
+    assert any("effective_to" in m for m in validate_record(rec))
+
+
+def test_surtax_order_accepts_instrument():
+    rec = load("surtax_order")
+    rec["attributes"]["instrument"] = "us-surtax-order-2026"
     assert validate_record(rec) == []

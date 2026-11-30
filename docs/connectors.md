@@ -10,6 +10,7 @@ A connector maps one public dataset into spec records. Each lives in `src/tradel
 | `boc_fx` | Bank of Canada Valet daily exchange rates | `fx_rate` | Bundled JSON | Implemented (default useful path) |
 | `cbsa_concordance` | CBSA / Finance Canada HS concordance workbooks | `hs_concordance` | Bundled xlsx (two files) | Implemented |
 | `cbsa_surtax` | Finance Canada counter-tariff lists (US-origin goods) | `surtax_order` | Bundled JSON | Implemented |
+| `fin_remission` | Finance Canada Remission List and the Remission Order's end-use sections | `surtax_remission` | Bundled JSON | Implemented |
 
 ## Run a connector
 
@@ -48,7 +49,7 @@ python -m tradelattice.connectors.cbsa_concordance --out conc.jsonl [--live] [--
 
 ## cbsa_surtax
 
-Emits one `surtax_order` record per line of Finance Canada's counter-tariff (surtax) lists on US-origin goods. These are surtaxes under Customs Tariff s.53, applied in addition to the tariff rate, as a percentage of value for duty, by country of origin. Known gap in v0.2: remission orders and exclusions are NOT modelled, so a record shows the listed surtax, not necessarily what a given importer pays.
+Emits one `surtax_order` record per line of Finance Canada's counter-tariff (surtax) lists on US-origin goods. These are surtaxes under Customs Tariff s.53, applied in addition to the tariff rate, as a percentage of value for duty, by country of origin. Remission is a separate record type (`surtax_remission`, connector `fin_remission`): a record here shows the listed surtax, not necessarily what a given importer pays. Each record names the order that imposes it in `instrument`.
 
 ```
 python -m tradelattice.connectors.cbsa_surtax --out surtax.jsonl [--live] [--list-id ID] [--url URL --list-id ID --effective-from YYYY-MM-DD] [--report]
@@ -59,6 +60,22 @@ python -m tradelattice.connectors.cbsa_surtax --out surtax.jsonl [--live] [--lis
 - Ids are `cbsa_surtax:<list_id>:<hs_prefix>:<origin>`; `hs_prefix` is the 8-digit tariff item without dots; `pct` is a decimal string. `observed_at` is `effective_from` at T00:00:00Z (assumed; the page has no publication timestamp). No SOR number appears on the source page.
 - `applicable(records, hs_code, origin_country, on)` returns the attributes in force (hs_prefix is a prefix of the code, origin matches, `effective_from <= on < effective_to` or null), longest prefix first. It is pure and is what landed-cost calls.
 - `--report` prints counts by pct and by HS chapter to stderr.
+
+## fin_remission
+
+Emits `surtax_remission` records from two sources. The first is Finance Canada's Consolidated List of Remission on U.S. Surtaxes (the Remission List), version 1.0 dated 2026-11-03, incorporated by reference into the United States Surtax Remission Order (2025), SOR/2025-122, by SOR/2026-235: one record per schedule row and tariff classification number. The second is the Order's own end-use sections (1, 2, 3(1), 3(2), 3.1), which grant remission by the use the goods are imported for and name no tariff number; they ship as a hand-curated file with `last_verified` on every row.
+
+```
+python -m tradelattice.connectors.fin_remission --out remission.jsonl [--live] [--list-id ID] [--report]
+```
+
+- Without `--live` it emits the bundled list (`finance-ca-remission-list-v1`) and the end-use sections: 1,316 records (Schedule 1: 21, 2: 303, 3: 18, 4: 203, 4.1: 523, 4.2: 37, 5: 7, 6: 179, 7: 18 as `end_use_limit`, Order sections: 7 as `end_use`). `--live` fetches the Remission List page and parses its `schedule-N-table` tables; a schedule table without a tariff classification number column, or a date cell it cannot read, is an error, never a guess.
+- A remission is never applied by the connector or inferred by the calculator. The records say which remissions could apply; eligibility is the `remission_eligible` input to `/landed-cost`.
+- `surtax_instruments` names the surtax orders each schedule relieves (ss. 4 to 4.4 of the Order); `cbsa_surtax` records name theirs in `instrument`. The bundled surtax list is the United States Surtax Order (2026), so Schedules 5 and 6 (motor vehicles; steel and aluminum) never match it.
+- Windows: `effective_to` is exclusive. "Imported before D" is D as printed; a Schedule 4.1 period "From A to B" is stored as A to the day after B; `effective_from` is 2025-03-04 where the Order sets no start (2026-09-08 for Schedule 4.2). A cell with more than one date (one per lettered sub-item) takes the widest window and keeps the printed text in `conditions`.
+- `importer_bn` is the business number as printed in Schedules 4, 4.1 and 4.2. It is public law, published by the Department of Finance.
+- Not modelled: paragraphs 4.3(b) and (c) (all-terrain vehicles, hearses), which name goods with no tariff number; conditions 5(c) and (d) (no other relief; claim within four years). Repealed rows emit nothing.
+- Ids are `fin_remission:<list_id>:s<schedule>:r<row>:<hs_prefix>` and `fin_remission:sor-2025-122:<section id>`. `--report` prints counts by kind and schedule to stderr.
 
 ## Edition tracking
 

@@ -7,7 +7,7 @@
 |---|---|
 | `name` | Unique case id |
 | `note` | Why the case exists (optional) |
-| `records` | A `RecordSet` as four lists of envelope dicts: `tariff_lines`, `fx_rates`, `surtax_orders`, `prohibitions`. Self-contained; no connector output is needed |
+| `records` | A `RecordSet` as lists of envelope dicts: `tariff_lines`, `fx_rates`, `surtax_orders`, `prohibitions`, and optionally `surtax_remissions` (absent means none loaded). Self-contained; no connector output is needed |
 | `request` | The `POST /landed-cost` body (`LandedCostIn`) |
 | `jurisdiction` | The registered jurisdiction code passed to `compute()` |
 | `today` | The date passed as `today`; `compute()` never reads a clock |
@@ -15,7 +15,8 @@
 | `expect.body` | A subset of the response body (200: `LandedCostOut` fields; 409: the `Prohibited` payload; other: `{"reason": ...}`) |
 
 Comparison rule (the same for every consumer): money fields — `duty`, `surtax`,
-`surtax_if_fta_qualified`, `total`, `total_if_fta_qualified`, `value_cad`, and `amount` /
+`surtax_if_fta_qualified`, `surtax_before_remission`, `total`, `total_if_fta_qualified`,
+`total_if_remission_eligible`, `value_cad`, and `amount` /
 `base_amount` inside `fees[]` and `taxes[]` — match within **0.01**; everything else matches
 exactly. `tradelattice.golden.cases()` returns the cases; `tradelattice.golden.check(expected, actual)` is the
 rule as code, so a consumer does not re-implement it. `tests/test_landed_pure.py::test_golden` is the
@@ -32,3 +33,12 @@ prohibition records are loaded, `surtax` when no surtax orders are loaded, and t
 `include_taxes` is false. `missing` is the subset that is in scope and unavailable in this instance; when it
 is non-empty, `total` and `total_if_fta_qualified` are `null`. Lists are compared element by element, in
 order, by `check()`.
+
+## Surtax remission
+
+`remission_eligible` in the request is the importer's statement (true, false, or absent for unknown);
+the calculator never infers it. Six cases freeze the behaviour: unknown eligibility reports both
+outcomes and lists `remission_candidates`; true remits the surtax (and takes it out of the GST base);
+false pays it; true with no remission that could apply, or with no remission records loaded, is a 422.
+`surtax_remission` is named in `not_computed` only while the question is open. A consumer that does not
+implement remission yet passes the earlier cases unchanged: none of them carries `surtax_remissions`.
